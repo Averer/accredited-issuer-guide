@@ -1,2 +1,9 @@
 node_modules
 .env
+artifacts
+cache
+coverage
+dist
+typechain-types
+keys
+examples/signed-*.json
