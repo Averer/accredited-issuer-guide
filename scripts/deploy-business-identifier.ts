@@ -1,18 +1,26 @@
 import "dotenv/config";
 
+import { Contract } from "ethers";
 import { ethers } from "hardhat";
 
+import allowedListAbi from "../abi/AllowedList.json";
+import businessIdentifierAbi from "../abi/BusinessIdentifier.json";
+import businessIdentifierFactoryAbi from "../abi/BusinessIdentifierFactory.json";
 import { requireEnv } from "../src/config/env";
 import { parseBoolean } from "../src/config/parse";
 
+async function getAllowedListAddress(businessIdentifierFactory: Contract): Promise<string> {
+  return businessIdentifierFactory.getAllowedBusinessAddress();
+}
+
 async function main() {
   const factoryAddress = requireEnv("BUSINESS_IDENTIFIER_FACTORY_ADDRESS");
-  const allowedListAddress = requireEnv("SAMPLE_ALLOWED_LIST_ADDRESS");
   const businessWalletAddress = requireEnv("BUSINESS_PUBLIC_WALLET_ADDRESS");
   const isBeneficialOwner = parseBoolean(process.env.BUSINESS_IS_BENEFICIAL_OWNER);
 
-  const businessIdentifierFactory = await ethers.getContractAt("BusinessIdentifierFactory", factoryAddress);
-  const allowedList = await ethers.getContractAt("SampleAllowedList", allowedListAddress);
+  const businessIdentifierFactory = await ethers.getContractAt(businessIdentifierFactoryAbi, factoryAddress);
+  const allowedListAddress = await getAllowedListAddress(businessIdentifierFactory);
+  const allowedList = await ethers.getContractAt(allowedListAbi, allowedListAddress);
 
   const deployTx = await businessIdentifierFactory.deployContract(
     businessWalletAddress,
@@ -30,7 +38,7 @@ async function main() {
   const registerTx = await allowedList.registerBusiness(businessIdentifierAddress);
   await registerTx.wait();
 
-  const businessIdentifier = await ethers.getContractAt("BusinessIdentifier", businessIdentifierAddress);
+  const businessIdentifier = await ethers.getContractAt(businessIdentifierAbi, businessIdentifierAddress);
   const addRepresentativeTx = await businessIdentifier.addAuthorisedRepresentative([businessWalletAddress]);
   await addRepresentativeTx.wait();
 
@@ -40,6 +48,8 @@ async function main() {
   console.table([
     {
       businessWalletAddress,
+      businessIdentifierFactoryAddress: factoryAddress,
+      allowedListAddress,
       businessIdentifierAddress,
       isBusinessRegistered: await allowedList.isBusinessIdentifierValid(businessIdentifierAddress),
       isBusinessWalletAllowed: await allowedList.isAllowed(businessWalletAddress),

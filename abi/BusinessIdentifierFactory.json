@@ -1,0 +1,31 @@
+[
+  {
+    "type": "function",
+    "name": "deployContract",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      { "name": "_businessWalletAddress", "type": "address" },
+      { "name": "_companyName", "type": "string" },
+      { "name": "_incorporatedName", "type": "string" },
+      { "name": "_identifierType", "type": "string" },
+      { "name": "_identifier", "type": "string" },
+      { "name": "_businessAddress", "type": "string" },
+      { "name": "_isBeneficialOwner", "type": "bool" }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "businessContracts",
+    "stateMutability": "view",
+    "inputs": [{ "name": "businessWalletAddress", "type": "address" }],
+    "outputs": [{ "name": "businessIdentifierAddress", "type": "address" }]
+  },
+  {
+    "type": "function",
+    "name": "getAllowedBusinessAddress",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "allowedListAddress", "type": "address" }]
+  }
+]

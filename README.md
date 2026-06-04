@@ -41,8 +41,6 @@ npm run vc:generate-key
 npm run vc:issue
 npm run vc:verify
 npm run build
-npm run deploy:allowed-list -- --network redbellyTestnet
-npm run deploy:bif -- --network redbellyTestnet
 npm run business:deploy -- --network redbellyTestnet
 npm run business:update-eoas -- --network redbellyTestnet
 ```
@@ -112,10 +110,8 @@ The schema requires:
 - `id`
 - `type`
 - `issuer`
-- `issuanceDate`
+- `validFrom`
 - `credentialSubject`
-- `credentialSchema`
-- `credentialStatus`
 
 The `credentialSubject` must include:
 
@@ -127,24 +123,15 @@ Example unsigned credential:
 ```json
 {
   "@context": [
-    "https://www.w3.org/2018/credentials/v1",
-    "https://raw.githubusercontent.com/redbellynetwork/did-schema/refs/heads/main/redbellyCredential/credential/v1.jsonld"
+    "https://www.w3.org/ns/credentials/v2",
+    "https://raw.githubusercontent.com/redbellynetwork/did-schema/main/redbellyCredential/credential/v1.jsonld"
   ],
-  "id": "urn:uuid:00000000-0000-4000-8000-000000000000",
+  "id": "00000000-0000-4000-8000-000000000000",
   "type": ["VerifiableCredential", "RedbellyCredential"],
   "issuer": {
     "id": "did:example:partner-issuer"
   },
-  "issuanceDate": "2026-06-03T00:00:00.000Z",
-  "expirationDate": "2027-06-03T00:00:00.000Z",
-  "credentialSchema": {
-    "id": "https://raw.githubusercontent.com/redbellynetwork/did-schema/refs/heads/main/redbellyCredential/credential/RedbellyCredential-v1.json",
-    "type": "JsonSchemaValidator2018"
-  },
-  "credentialStatus": {
-    "id": "https://issuer.example.com/status/00000000-0000-4000-8000-000000000000",
-    "type": "RevocationList2020Status"
-  },
+  "validFrom": "2026-06-03T00:00:00.000Z",
   "credentialSubject": {
     "id": "00000000-0000-4000-8000-000000000000",
     "publicAddress": "0x0000000000000000000000000000000000000000"
@@ -172,29 +159,18 @@ async function issueNetworkAccessCredential(params: {
   keyPair: Ed25519VerificationKey2020;
 }) {
   const subjectId = randomUUID();
-  const credentialId = `urn:uuid:${randomUUID()}`;
+  const credentialId = randomUUID();
   const now = new Date();
-  const expiresAt = new Date(now);
-  expiresAt.setFullYear(expiresAt.getFullYear() + 1);
 
   const credential = {
     "@context": [
-      "https://www.w3.org/2018/credentials/v1",
-      "https://raw.githubusercontent.com/redbellynetwork/did-schema/refs/heads/main/redbellyCredential/credential/v1.jsonld",
+      "https://www.w3.org/ns/credentials/v2",
+      "https://raw.githubusercontent.com/redbellynetwork/did-schema/main/redbellyCredential/credential/v1.jsonld",
     ],
     id: credentialId,
     type: ["VerifiableCredential", "RedbellyCredential"],
     issuer: { id: params.issuerDid },
-    issuanceDate: now.toISOString(),
-    expirationDate: expiresAt.toISOString(),
-    credentialSchema: {
-      id: "https://raw.githubusercontent.com/redbellynetwork/did-schema/refs/heads/main/redbellyCredential/credential/RedbellyCredential-v1.json",
-      type: "JsonSchemaValidator2018",
-    },
-    credentialStatus: {
-      id: `https://issuer.example.com/status/${subjectId}`,
-      type: "RevocationList2020Status",
-    },
+    validFrom: now.toISOString(),
     credentialSubject: {
       id: subjectId,
       publicAddress: params.userPublicAddress,
@@ -219,65 +195,51 @@ This repository includes a complete runnable sample under `src/vc` and `scripts`
 
 The sample proof uses Node's built-in Ed25519 implementation and signs a deterministic JSON representation of the credential. If partners need a specific W3C Linked Data proof suite, replace the signing implementation in `src/vc/credential.ts` with the mandated suite while keeping the Redbelly credential schema validation.
 
-## Business ID and Permissioning Deployment
+## Business Onboarding
 
-An accredited issuer may also need to deploy Business ID infrastructure so each onboarded business can permission its EOAs.
+After Step 1 is complete and the issuer has an IDP Registry entry, the issuer can onboard businesses by using Redbelly's already deployed Business Identifier Factory contract. The issuer does not need to deploy a new factory, allowed list, or permission extender.
 
-Contracts involved:
+The Business Identifier Factory is the Redbelly contract that creates a Business Identifier contract for each onboarded business. The `deployContract(...)` function can be called by registered IDPs only. Because Step 1 registers the issuer in the IDP Registry, the issuer's registered EOA can call this function.
 
-- `IPermissionExtender`: the interface that network permission checks call through `isAllowed(address)`.
-- `SampleAllowedList`: a sample `IPermissionExtender` implementation for Business EOA permissioning.
-- `BusinessIdentifierFactory`: factory used by the issuer to deploy Business Identifier contracts.
-- `BusinessIdentifier`: the per-business contract that stores business metadata and manages authorised representatives/delegates.
+Existing Redbelly Business Identifier Factory addresses:
 
-References:
+- Testnet: `0x469b6C70c4a005B13C286832C240e3559681C471`
+- Mainnet: `0x19Bbc7C8b92949D8c242f7bcf8d87c3C057a2244`
 
-- Local `IPermissionExtender`: `contracts/interfaces/IPermissionExtender.sol`
-- Local sample allowed list: `contracts/SampleAllowedList.sol`
-- Local Business Identifier Factory: `contracts/BusinessIdentifierFactory.sol`
-- Local Business Identifier: `contracts/BusinessIdentifier.sol`
-- Redbelly reference `IPermissionExtender`: `rbn-core-upgradeable-sc/src/contracts/interfaces/IPermissionExtender.sol`
-- Redbelly reference `AllowedList`: `rbn-product-sc/src/contracts/business/AllowedList.sol`
-- Redbelly reference `BusinessIdentifierFactory`: `rbn-product-sc/src/contracts/business/BusinessIdentifierFactory.sol`
-- Redbelly reference `BusinessIdentifier`: `rbn-product-sc/src/contracts/business/BusinessIdentifier.sol`
+ABIs are provided in this repository:
 
-The `rbn-product-sc` repository is private, so this repository includes customer-facing sample contracts and scripts that compile without that private dependency. Partners can use `SampleAllowedList` as a starting point or implement their own permission extender, provided the deployed contract implements `IPermissionExtender.isAllowed(address)`. If the partner wants to use the provided `BusinessIdentifier` contract to request/remove EOA permission directly, the custom permission extender should also expose the same request/remove functions as `IBusinessPermissionExtender`.
+- `abi/BusinessIdentifierFactory.json`
+- `abi/BusinessIdentifier.json`
 
-### One-Time Issuer Setup
+### Deploying A Business Identifier
 
-This should be a one-time setup per accredited issuer, unless the issuer needs separate infrastructure per network or per partner-specific deployment.
+For each business, collect:
 
-1. Deploy a `PermissionExtender` implementation.
-   - This repository provides `SampleAllowedList`.
-   - Redbelly's current internal reference implementation is `AllowedList`.
-   - It implements `isAllowed(address)` and tracks which Business Identifier contract has permissioned an EOA.
-2. Deploy a `BusinessIdentifierFactory`.
-   - The sample factory is initialised with the accredited issuer address and the permission extender address.
-   - If a partner-specific factory is required, deploy one factory per partner.
-3. Confirm the accredited issuer address has `IDP_ROLE` in the Redbelly IDP Registry before using this flow on a Redbelly network.
-4. Run `deploy-business-identifier.ts` for each business the issuer onboards.
-   - `BusinessIdentifierFactory.deployContract` and `SampleAllowedList.registerBusiness` are restricted to the configured accredited issuer address.
+- Business wallet address.
+- Company name.
+- Incorporated name.
+- Identifier type.
+- Identifier value.
+- Business address.
+- Beneficial owner flag.
 
-### Per-Business Onboarding
+Set `BUSINESS_IDENTIFIER_FACTORY_ADDRESS` to the network-specific address above and run:
 
-For each business, the accredited issuer:
+```bash
+npm run business:deploy -- --network redbellyTestnet
+```
 
-1. Collects business metadata:
-   - Business wallet address.
-   - Company name.
-   - Incorporated name.
-   - Identifier type.
-   - Identifier value.
-   - Business address.
-   - Beneficial owner flag.
-2. Calls `BusinessIdentifierFactory.deployContract(...)`.
-3. Reads the deployed Business Identifier contract address from `businessContracts[businessWalletAddress]`.
-4. Calls `SampleAllowedList.registerBusiness(businessIdentifierAddress)`.
-5. Adds the business wallet as an authorised representative on the Business Identifier contract.
-6. Requests business permission for the business wallet.
-7. Shares the Business Identifier contract address with the business.
+The script:
 
-Example deployment flow:
+- Calls `BusinessIdentifierFactory.deployContract(...)`.
+- Reads the new Business Identifier address from `businessContracts[businessWalletAddress]`.
+- Registers the Business Identifier in Redbelly's existing allowed list.
+- Adds the business wallet as an authorised representative.
+- Requests business permission for the business wallet.
+
+The transaction signer must be the issuer EOA registered in Step 1. If a different signer is used, the factory call will fail because the signer is not a registered IDP.
+
+Example factory call:
 
 ```ts
 const tx = await businessIdentifierFactory.deployContract(
@@ -290,19 +252,6 @@ const tx = await businessIdentifierFactory.deployContract(
   isBeneficialOwner
 );
 await tx.wait();
-
-const businessIdentifierAddress =
-  await businessIdentifierFactory.businessContracts(businessWalletAddress);
-
-await allowedList.registerBusiness(businessIdentifierAddress);
-
-const businessIdentifier = await getBusinessIdentifierContract(
-  signer,
-  businessIdentifierAddress
-);
-
-await businessIdentifier.addAuthorisedRepresentative([businessWalletAddress]);
-await businessIdentifier.requestBusinessPermissionForUser(businessWalletAddress);
 ```
 
 ### Permissioning Business EOAs
@@ -337,6 +286,8 @@ Supported actions should include:
 - `removeAuthorisedRepresentatives`
 - `addAuthorisedDelegates`
 - `removeAuthorisedDelegates`
+- `requestBusinessPermission`
+- `removeBusinessPermission`
 
 ## Customer-Facing Repository Contents
 
@@ -346,8 +297,8 @@ This repository contains:
 - A runnable VC issuer package.
 - Example Ed25519 key generation and signing scripts.
 - Credential schema validation.
-- Deployment scripts for Permission Extender / AllowedList, Business Identifier Factory, and Business Identifier onboarding.
-- Customer-safe contract samples needed to compile the deployment flow.
+- ABI files for the deployed Redbelly Business Identifier Factory and Business Identifier contracts.
+- Scripts for onboarding businesses through the deployed Redbelly Business Identifier Factory.
 - Environment variable templates.
 - Verification scripts.
 
@@ -359,19 +310,14 @@ Repository structure:
 ├── hardhat.config.ts
 ├── package.json
 ├── README.md
-├── contracts/
-│   ├── BusinessIdentifierFactory.sol
-│   ├── BusinessIdentifier.sol
-│   ├── SampleAllowedList.sol
-│   └── interfaces/
-│       ├── IBusinessPermissionExtender.sol
-│       └── IPermissionExtender.sol
+├── abi/
+│   ├── AllowedList.json
+│   ├── BusinessIdentifierFactory.json
+│   └── BusinessIdentifier.json
 ├── scripts/
 │   ├── generate-ed25519-keypair.ts
 │   ├── issue-network-access-vc.ts
 │   ├── verify-network-access-vc.ts
-│   ├── deploy-sample-allowed-list.ts
-│   ├── deploy-business-identifier-factory.ts
 │   ├── deploy-business-identifier.ts
 │   └── update-business-eoas.ts
 └── src/
@@ -379,18 +325,8 @@ Repository structure:
     └── vc/
 ```
 
-## Open Questions
-
-- Should each accredited issuer deploy a partner-specific Business Identifier Factory, or should some partners use a shared factory?
-- Which exact proof type string should be standardised for the Ed25519 public key stored in the IDP Registry?
-- Which VC proof suite should be mandated for partners: `Ed25519Signature2020`, `DataIntegrityProof` with Ed25519, or another suite?
-- What should the canonical credential status mechanism be for revocation/suspension?
-- Which network environments should the first public repo support: testnet only, mainnet only, or both?
-- Which `rbn-product-sc` contracts can be published as-is, and which need customer-safe wrappers or licensing review?
-
 ## Risks and Lead Time
 
 - Registration lead time depends on governance approval and Safe signer availability.
 - If `onlyRedbelly` becomes `onlyGlobal`, onboarding may take longer because additional governors may need to sign.
 - Issuer private key custody is critical. If the Ed25519 private key is compromised, the partner must rotate keys and update the IDP Registry proofs.
-- The private `rbn-product-sc` contracts should not be referenced as a dependency for external partners unless access is granted. Customer-facing code should live in this repository.

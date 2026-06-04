@@ -1,11 +1,8 @@
 export const REDBELLY_CREDENTIAL_CONTEXT_URL =
-  "https://raw.githubusercontent.com/redbellynetwork/did-schema/refs/heads/main/redbellyCredential/credential/v1.jsonld";
-
-export const REDBELLY_CREDENTIAL_SCHEMA_URL =
-  "https://raw.githubusercontent.com/redbellynetwork/did-schema/refs/heads/main/redbellyCredential/credential/RedbellyCredential-v1.json";
+  "https://raw.githubusercontent.com/redbellynetwork/did-schema/main/redbellyCredential/credential/v1.jsonld";
 
 export const W3C_VERIFIABLE_CREDENTIAL_CONTEXT_URL =
-  "https://www.w3.org/2018/credentials/v1";
+  "https://www.w3.org/ns/credentials/v2";
 
 export const REDBELLY_CREDENTIAL_SCHEMA = {
   $schema: "http://json-schema.org/draft-07/schema#",
@@ -14,10 +11,8 @@ export const REDBELLY_CREDENTIAL_SCHEMA = {
     "@context",
     "id",
     "type",
-    "issuanceDate",
+    "validFrom",
     "credentialSubject",
-    "credentialSchema",
-    "credentialStatus",
     "issuer",
   ],
   properties: {
@@ -36,29 +31,9 @@ export const REDBELLY_CREDENTIAL_SCHEMA = {
     issuer: {
       type: ["string", "object"],
     },
-    issuanceDate: {
+    validFrom: {
       type: "string",
       format: "date-time",
-    },
-    expirationDate: {
-      type: "string",
-      format: "date-time",
-    },
-    credentialSchema: {
-      type: "object",
-      required: ["id", "type"],
-      properties: {
-        id: {
-          type: "string",
-          format: "uri",
-        },
-        type: {
-          type: "string",
-        },
-      },
-    },
-    credentialStatus: {
-      type: "object",
     },
     credentialSubject: {
       type: "object",

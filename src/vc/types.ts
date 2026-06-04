@@ -14,9 +14,7 @@ export interface CreateRedbellyCredentialInput {
   subjectPublicAddress: string;
   subjectId?: string;
   credentialId?: string;
-  issuanceDate?: string;
-  expirationDate?: string;
-  credentialStatusId?: string;
+  validFrom?: string;
 }
 
 export interface RedbellyCredentialProof {
@@ -36,16 +34,7 @@ export interface RedbellyCredential extends JsonObject {
     name?: string;
     url?: string;
   };
-  issuanceDate: string;
-  expirationDate?: string;
-  credentialSchema: {
-    id: string;
-    type: string;
-  };
-  credentialStatus: {
-    id: string;
-    type: string;
-  };
+  validFrom: string;
   credentialSubject: {
     id: string;
     publicAddress: string;

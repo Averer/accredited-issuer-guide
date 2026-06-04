@@ -1,0 +1,51 @@
+[
+  {
+    "type": "function",
+    "name": "addAuthorisedRepresentative",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "_addresses", "type": "address[]" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "removeAuthorisedRepresentative",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "_addresses", "type": "address[]" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "addAuthorisedDelegate",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "_addresses", "type": "address[]" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "removeAuthorisedDelegate",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "_addresses", "type": "address[]" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "requestBusinessPermissionForUser",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "_walletAddress", "type": "address" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "removeBusinessPermissionForUser",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "_walletAddress", "type": "address" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "batchLimit",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256" }]
+  }
+]

@@ -2,6 +2,7 @@ import "dotenv/config";
 
 import { ethers } from "hardhat";
 
+import businessIdentifierAbi from "../abi/BusinessIdentifier.json";
 import { requireEnv } from "../src/config/env";
 import { parseAddressList } from "../src/config/parse";
 
@@ -28,7 +29,7 @@ async function main() {
   const addresses = parseAddressList(requireEnv("EOA_ADDRESSES"));
   assertSupportedAction(action);
 
-  const businessIdentifier = await ethers.getContractAt("BusinessIdentifier", businessIdentifierAddress);
+  const businessIdentifier = await ethers.getContractAt(businessIdentifierAbi, businessIdentifierAddress);
   const batchLimit = Number(await businessIdentifier.batchLimit());
 
   for (let index = 0; index < addresses.length; index += batchLimit) {

@@ -6,7 +6,6 @@ import addFormats from "ajv-formats";
 import {
   REDBELLY_CREDENTIAL_CONTEXT_URL,
   REDBELLY_CREDENTIAL_SCHEMA,
-  REDBELLY_CREDENTIAL_SCHEMA_URL,
   W3C_VERIFIABLE_CREDENTIAL_CONTEXT_URL,
 } from "./constants";
 import { canonicalize, withoutProof } from "./canonicalize";
@@ -15,10 +14,8 @@ import { CreateRedbellyCredentialInput, JsonWebKey, RedbellyCredential } from ".
 
 export function createRedbellyCredential(input: CreateRedbellyCredentialInput): RedbellyCredential {
   const subjectId = input.subjectId ?? randomUUID();
-  const credentialId = input.credentialId ?? `urn:uuid:${randomUUID()}`;
-  const issuanceDate = input.issuanceDate ?? new Date().toISOString();
-  const credentialStatusId =
-    input.credentialStatusId ?? `${input.issuerUrl ?? "https://issuer.example.com"}/status/${subjectId}`;
+  const credentialId = input.credentialId ?? randomUUID();
+  const validFrom = input.validFrom ?? new Date().toISOString();
 
   return {
     "@context": [W3C_VERIFIABLE_CREDENTIAL_CONTEXT_URL, REDBELLY_CREDENTIAL_CONTEXT_URL],
@@ -29,16 +26,7 @@ export function createRedbellyCredential(input: CreateRedbellyCredentialInput): 
       ...(input.issuerName ? { name: input.issuerName } : {}),
       ...(input.issuerUrl ? { url: input.issuerUrl } : {}),
     },
-    issuanceDate,
-    ...(input.expirationDate ? { expirationDate: input.expirationDate } : {}),
-    credentialSchema: {
-      id: REDBELLY_CREDENTIAL_SCHEMA_URL,
-      type: "JsonSchemaValidator2018",
-    },
-    credentialStatus: {
-      id: credentialStatusId,
-      type: "RevocationList2020Status",
-    },
+    validFrom,
     credentialSubject: {
       id: subjectId,
       publicAddress: input.subjectPublicAddress,

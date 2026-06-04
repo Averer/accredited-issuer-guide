@@ -9,8 +9,6 @@
     "vc:generate-key": "tsx scripts/generate-ed25519-keypair.ts",
     "vc:issue": "tsx scripts/issue-network-access-vc.ts",
     "vc:verify": "tsx scripts/verify-network-access-vc.ts",
-    "deploy:allowed-list": "hardhat run scripts/deploy-sample-allowed-list.ts",
-    "deploy:bif": "hardhat run scripts/deploy-business-identifier-factory.ts",
     "business:deploy": "hardhat run scripts/deploy-business-identifier.ts",
     "business:update-eoas": "hardhat run scripts/update-business-eoas.ts"
   },

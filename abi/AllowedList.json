@@ -1,0 +1,23 @@
+[
+  {
+    "type": "function",
+    "name": "registerBusiness",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "_biAddress", "type": "address" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "isBusinessIdentifierValid",
+    "stateMutability": "view",
+    "inputs": [{ "name": "_biAddress", "type": "address" }],
+    "outputs": [{ "name": "", "type": "bool" }]
+  },
+  {
+    "type": "function",
+    "name": "isAllowed",
+    "stateMutability": "view",
+    "inputs": [{ "name": "_address", "type": "address" }],
+    "outputs": [{ "name": "", "type": "bool" }]
+  }
+]
