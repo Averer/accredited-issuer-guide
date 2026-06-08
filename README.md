@@ -42,7 +42,6 @@ npm run vc:issue
 npm run vc:verify
 npm run build
 npm run business:deploy -- --network redbellyTestnet
-npm run business:update-eoas -- --network redbellyTestnet
 ```
 
 ## Becoming an Accredited Issuer
@@ -234,7 +233,7 @@ The script:
 - Calls `BusinessIdentifierFactory.deployContract(...)`.
 - Reads the new Business Identifier address from `businessContracts[businessWalletAddress]`.
 - Registers the Business Identifier in Redbelly's existing allowed list.
-- Adds the business wallet as an authorised representative.
+- Adds the business wallet and `BUSINESS_ADDRESS` as initial authorised representatives.
 - Requests business permission for the business wallet.
 
 The transaction signer must be the issuer EOA registered in Step 1. If a different signer is used, the factory call will fail because the signer is not a registered IDP.
@@ -254,40 +253,31 @@ const tx = await businessIdentifierFactory.deployContract(
 await tx.wait();
 ```
 
-### Permissioning Business EOAs
+### Updating Authorised Representatives And Delegates
 
-Once the Business Identifier contract is deployed and registered, the business can manage its EOAs.
-
-Business Identifier roles:
-
-- `DEFAULT_ADMIN_ROLE`: initial issuer/admin account configured during deployment.
-- `AUTHORISED_REPRESENTATIVE_ROLE`: business representatives who can manage representatives, delegates, smart contracts, and EOA permissions.
-- `AUTHORISED_DELEGATE_ROLE`: delegates who can perform limited business operations.
-
-EOA permissioning flow:
-
-1. Add authorised representatives or delegates on the Business Identifier contract.
-2. Call `requestBusinessPermissionForUser(address)` through the Business Identifier contract for each Business EOA that should be allowed.
-3. The permission extender records the EOA as associated with the registered Business Identifier contract.
-4. Network permissioning checks call `isAllowed(address)` on the permission extender.
-5. To remove access, call the corresponding remove function from the Business Identifier contract.
+After the Business Identifier contract is deployed, use the dedicated role scripts to add or remove representatives and delegates. Representatives can manage business roles and permission business EOAs. Delegates can perform delegated business operations without being full representatives.
 
 Example environment-driven operations to include in the public repo:
 
 ```bash
 BUSINESS_IDENTIFIER_CONTRACT_ADDRESS=0x...
-EOA_ACTION_TAKEN=addAuthorisedRepresentatives
+ROLE_ACTION=add
 EOA_ADDRESSES=0xAddress1,0xAddress2
 ```
 
-Supported actions should include:
+Use the dedicated role scripts when onboarding or removing business users. Set `ROLE_ACTION` to `add` or `remove`.
 
-- `addAuthorisedRepresentatives`
-- `removeAuthorisedRepresentatives`
-- `addAuthorisedDelegates`
-- `removeAuthorisedDelegates`
-- `requestBusinessPermission`
-- `removeBusinessPermission`
+```bash
+ROLE_ACTION=add npm run business:auth-reps -- --network redbellyTestnet
+ROLE_ACTION=remove npm run business:auth-reps -- --network redbellyTestnet
+
+ROLE_ACTION=add npm run business:auth-delegates -- --network redbellyTestnet
+ROLE_ACTION=remove npm run business:auth-delegates -- --network redbellyTestnet
+```
+
+`business:auth-reps` adds or removes authorised representative access. Representatives can manage business roles and permission business EOAs.
+
+`business:auth-delegates` adds or removes authorised delegate access. Delegates can perform delegated business operations without being full representatives.
 
 ## Customer-Facing Repository Contents
 
@@ -318,8 +308,9 @@ Repository structure:
 │   ├── generate-ed25519-keypair.ts
 │   ├── issue-network-access-vc.ts
 │   ├── verify-network-access-vc.ts
-│   ├── deploy-business-identifier.ts
-│   └── update-business-eoas.ts
+│   ├── update-authorised-representatives.ts
+│   ├── update-authorised-delegates.ts
+│   └── deploy-business-identifier.ts
 └── src/
     ├── config/
     └── vc/

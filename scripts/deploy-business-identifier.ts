@@ -16,6 +16,7 @@ async function getAllowedListAddress(businessIdentifierFactory: Contract): Promi
 async function main() {
   const factoryAddress = requireEnv("BUSINESS_IDENTIFIER_FACTORY_ADDRESS");
   const businessWalletAddress = requireEnv("BUSINESS_PUBLIC_WALLET_ADDRESS");
+  const businessAddress = requireEnv("BUSINESS_ADDRESS");
   const isBeneficialOwner = parseBoolean(process.env.BUSINESS_IS_BENEFICIAL_OWNER);
 
   const businessIdentifierFactory = await ethers.getContractAt(businessIdentifierFactoryAbi, factoryAddress);
@@ -28,7 +29,7 @@ async function main() {
     requireEnv("BUSINESS_INCORPORATED_NAME"),
     requireEnv("BUSINESS_IDENTIFIER_TYPE"),
     requireEnv("BUSINESS_IDENTIFIER"),
-    requireEnv("BUSINESS_ADDRESS"),
+    businessAddress,
     isBeneficialOwner
   );
   await deployTx.wait();
@@ -39,7 +40,8 @@ async function main() {
   await registerTx.wait();
 
   const businessIdentifier = await ethers.getContractAt(businessIdentifierAbi, businessIdentifierAddress);
-  const addRepresentativeTx = await businessIdentifier.addAuthorisedRepresentative([businessWalletAddress]);
+  const initialAuthorisedRepresentatives = Array.from(new Set([businessWalletAddress, businessAddress]));
+  const addRepresentativeTx = await businessIdentifier.addAuthorisedRepresentative(initialAuthorisedRepresentatives);
   await addRepresentativeTx.wait();
 
   const permissionTx = await businessIdentifier.requestBusinessPermissionForUser(businessWalletAddress);
@@ -51,6 +53,7 @@ async function main() {
       businessIdentifierFactoryAddress: factoryAddress,
       allowedListAddress,
       businessIdentifierAddress,
+      initialAuthorisedRepresentatives: initialAuthorisedRepresentatives.join(", "),
       isBusinessRegistered: await allowedList.isBusinessIdentifierValid(businessIdentifierAddress),
       isBusinessWalletAllowed: await allowedList.isAllowed(businessWalletAddress),
     },

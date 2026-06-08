@@ -10,6 +10,8 @@
     "vc:issue": "tsx scripts/issue-network-access-vc.ts",
     "vc:verify": "tsx scripts/verify-network-access-vc.ts",
     "business:deploy": "hardhat run scripts/deploy-business-identifier.ts",
+    "business:auth-reps": "hardhat run scripts/update-authorised-representatives.ts",
+    "business:auth-delegates": "hardhat run scripts/update-authorised-delegates.ts",
     "business:update-eoas": "hardhat run scripts/update-business-eoas.ts"
   },
   "devDependencies": {
