@@ -65,7 +65,7 @@ const idpData = {
   proofs: [
     {
       proofType: "Ed25519Signature2020",
-      publicKey: "base58-or-multibase-encoded-public-key",
+      publicKey: "base64-encoded-public-key",
     },
   ],
 };
